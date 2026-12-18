@@ -35,7 +35,71 @@ _start:
     mov rdx,0
     mov rax, 43
     syscall   # accepts
- 
+
+    mov r13, rax 
+
+
+    sub rsp, 2048 
+    mov rdi, r13
+    mov rsi, rsp
+    mov rdx, 1024
+    mov rax, 0 
+    syscall
+
+
+    lea rbx, [rsp+4]
+    mov rcx, rbx
+
+
+    find_space:
+    cmp byte ptr [rcx], 32   
+    je found_space
+    inc rcx
+    jmp find_space
+    found_space:
+    mov byte ptr [rcx], 0 
+
+
+
+    mov rdi, rbx
+    mov rsi, 0
+    mov rdx, 0
+    mov rax, 2
+    syscall
+    mov r15, rax 
+
+
+    mov rdi, r15
+    lea rsi, [rsp+1024]
+    mov rdx, 1024
+    mov rax, 0
+    syscall
+    mov r14, rax  
+
+
+    mov rdi, r15
+    mov rax, 3
+    syscall
+
+
+    mov rdi, r13
+    lea rsi, [rip+response]
+    mov rdx, 19
+    mov rax, 1
+    syscall
+
+
+
+     mov rdi, r13
+    lea rsi, [rsp+1024]
+    mov rdx, r14
+    mov rax, 1
+    syscall
+
+
+    mov rdi, r13
+    mov rax, 3
+    syscall
 
     mov rdi, 0      # exit code
     mov rax, 60      # syscall: exit
@@ -49,3 +113,5 @@ addr:
     .long 0               # scope id
 off:
     .long 0               # 0 = off
+response:
+    .ascii "HTTP/1.0 200 OK\r\n\r\n"
