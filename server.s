@@ -9,7 +9,7 @@ _start:
     mov rax, 41
     syscall  # create socket 
 
-    mov r12 , rax
+    mov r12 , rax  # r12 = listening socket
 
     mov rdi, r12
     mov rsi, 41           # IPv6 settings
@@ -19,17 +19,20 @@ _start:
     mov rax, 54
     syscall
 
+    # bind(r12, addr, 28)
     mov rdi, r12
     lea rsi, [rip+addr]
     mov rdx, 28
     mov rax,49
     syscall # bind
 
+
+    # listen(r12, 0)
     mov rdi, r12
     mov rsi, 0
     mov rax, 50
     syscall  # listen
-
+  accept_loop:
     mov rdi,r12
     mov rsi,0
     mov rdx,0
@@ -38,6 +41,24 @@ _start:
 
     mov r13, rax 
 
+    # fork()
+
+    mov rax, 57 
+    syscall 
+    cmp rax, 0 
+    je child
+
+
+    mov rdi, r13              # parent doesn't need this visitor
+    mov rax, 3
+    syscall
+    jmp accept_loop
+
+  child: 
+     mov rdi, r12 
+     mov rax, 3 
+
+     syscall
 
     sub rsp, 2048 
     mov rdi, r13
@@ -101,7 +122,7 @@ _start:
     mov rax, 3
     syscall
 
-    mov rdi, 0      # exit code
+    mov rdi, 0      # exit code for the child while the parrent keeps looping 
     mov rax, 60      # syscall: exit
     syscall
 .section .data 
